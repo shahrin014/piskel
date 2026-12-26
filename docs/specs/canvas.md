@@ -34,13 +34,16 @@ The central area where the current frame is displayed and edited.
   wraps). The left button sets the primary color, the right button the
   secondary color.
 - `canvas.touch` Touch input draws like the left mouse button.
-- `canvas.mobile-layout` On phone-sized screens the canvas fills the
-  screen. A column of buttons opens drawers for the drawing tools, the
-  frames list, the settings actions, and the layers, preview,
-  transformations and palettes panel; the drawers overlay the canvas.
+- `canvas.pinch-zoom` Pinching two fingers on the canvas zooms in and out
+  around the midpoint of the fingers, without drawing.
+- `canvas.mobile-layout` On phone-sized screens the desktop header is
+  hidden and the canvas fills the screen. A bar of buttons along the
+  bottom opens drawers for the drawing tools, the frames list, the settings
+  actions, and the layers, preview, transformations and palettes panel,
+  and has a button for a new sprite. The drawers overlay the canvas.
   Desktop-sized windows keep the desktop layout.
 - `canvas.mobile-zoom-controls` On phone-sized screens, `+` and `-` buttons
-  next to the canvas zoom in and out.
+  in the bottom bar zoom in and out.
 
 ### Cursor coordinates
 

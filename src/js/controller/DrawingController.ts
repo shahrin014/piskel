@@ -41,6 +41,9 @@ export class DrawingController {
   resizeObserver: ResizeObserver | null;
   resizeTimer: number | undefined;
   isPickingColor: boolean | undefined;
+  isPinching: boolean;
+  pinchLastDistance: number | undefined;
+  pendingTouchStart: Event | undefined;
   _clientX: number | undefined;
   _clientY: number | undefined;
   flashColorPickerTimer: number | undefined;
@@ -104,6 +107,8 @@ export class DrawingController {
 
     // State of drawing controller:
     this.isClicked = false;
+    this.isPinching = false;
+    this.pendingTouchStart = undefined;
     this.currentToolBehavior = null;
     this.resizeObserver = null;
   }
@@ -174,9 +179,14 @@ export class DrawingController {
     window.addEventListener("mouseup", this.onMouseup_.bind(this));
     window.addEventListener("mousemove", this.onMousemove_.bind(this));
     window.addEventListener("keyup", this.onKeyup_.bind(this));
-    window.addEventListener("touchstart", this.onTouchstart_.bind(this));
-    window.addEventListener("touchmove", this.onTouchmove_.bind(this));
+    window.addEventListener("touchstart", this.onTouchstart_.bind(this), {
+      passive: false
+    });
+    window.addEventListener("touchmove", this.onTouchmove_.bind(this), {
+      passive: false
+    });
     window.addEventListener("touchend", this.onTouchend_.bind(this));
+    window.addEventListener("touchcancel", this.onTouchend_.bind(this));
 
     // Deactivate right click:
     document.body.addEventListener(
@@ -254,10 +264,32 @@ export class DrawingController {
     if (!this.isTouchOnCanvas_(event)) {
       return;
     }
-    this.onMousedown_(event as DrawingEvent);
+    const touchEvent = event as TouchEvent;
+    if (touchEvent.touches.length >= 2) {
+      this.pendingTouchStart = undefined;
+      this.startPinch_(event);
+      event.preventDefault();
+      return;
+    }
+    // Wait for the first move or release before drawing, so that a second
+    // finger landing for a pinch never draws a pixel.
+    this.pendingTouchStart = event;
   }
 
   onTouchmove_(event: Event): void {
+    const touchEvent = event as TouchEvent;
+    if (this.isPinching) {
+      if (touchEvent.touches.length >= 2) {
+        this.updatePinch_(touchEvent);
+      }
+      event.preventDefault();
+      return;
+    }
+    if (this.pendingTouchStart) {
+      const startEvent = this.pendingTouchStart;
+      this.pendingTouchStart = undefined;
+      this.onMousedown_(startEvent as DrawingEvent);
+    }
     if (!this.isClicked) {
       return;
     }
@@ -271,7 +303,74 @@ export class DrawingController {
   }
 
   onTouchend_(event: Event): void {
+    const touchEvent = event as TouchEvent;
+    if (event.type === "touchcancel") {
+      this.pendingTouchStart = undefined;
+      if (this.isClicked) {
+        this.onMouseup_(event as DrawingEvent);
+      }
+      this.isPinching = false;
+      this.pinchLastDistance = undefined;
+      return;
+    }
+    if (this.isPinching) {
+      if (touchEvent.touches.length < 2) {
+        this.isPinching = false;
+        this.pinchLastDistance = undefined;
+      }
+      // The remaining finger is ignored until it lifts, so ending a
+      // pinch does not draw a pixel.
+      return;
+    }
+    if (this.pendingTouchStart) {
+      const startEvent = this.pendingTouchStart;
+      this.pendingTouchStart = undefined;
+      if (touchEvent.touches.length === 0) {
+        this.onMousedown_(startEvent as DrawingEvent);
+        this.onMouseup_(event as DrawingEvent);
+      }
+      return;
+    }
     this.onMouseup_(event as DrawingEvent);
+  }
+
+  startPinch_(event: Event): void {
+    if (this.isClicked) {
+      this.onMouseup_(event as DrawingEvent);
+    }
+    this.isPinching = true;
+    this.pinchLastDistance = this.getTouchDistance_(
+      (event as TouchEvent).touches
+    );
+  }
+
+  updatePinch_(event: TouchEvent): void {
+    const distance = this.getTouchDistance_(event.touches);
+    if (
+      this.pinchLastDistance === undefined ||
+      this.pinchLastDistance === 0 ||
+      distance === 0
+    ) {
+      this.pinchLastDistance = distance;
+      return;
+    }
+    const first = event.touches[0];
+    const second = event.touches[1];
+    const midX = (first.clientX + second.clientX) / 2;
+    const midY = (first.clientY + second.clientY) / 2;
+    const coords = this.getSpriteCoordinates(midX, midY);
+    const zoom = this.renderer.getZoom() * (distance / this.pinchLastDistance);
+    this.zoomAt_(zoom, coords);
+    this.pinchLastDistance = distance;
+  }
+
+  getTouchDistance_(touches: TouchList): number {
+    if (touches.length < 2) {
+      return 0;
+    }
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
   }
 
   /**
@@ -449,14 +548,21 @@ export class DrawingController {
       return;
     }
 
+    const step = zoomMultiplier * this.getZoomStep_();
+    this.zoomAt_(
+      this.renderer.getZoom() + step,
+      typeof centerCoords === "object" ? centerCoords : undefined
+    );
+  }
+
+  zoomAt_(zoom: number, centerCoords?: { x: number; y: number }): void {
     const off = this.getOffset();
     const oldWidth = this.getContainerWidth_() / this.renderer.getZoom();
     const oldHeight = this.getContainerHeight_() / this.renderer.getZoom();
 
-    const step = zoomMultiplier * this.getZoomStep_();
-    this.setZoom_(this.renderer.getZoom() + step);
+    this.setZoom_(zoom);
 
-    if (typeof centerCoords === "object") {
+    if (centerCoords) {
       const xRatio = (centerCoords.x - off.x) / oldWidth;
       const yRatio = (centerCoords.y - off.y) / oldHeight;
       const newWidth = this.getContainerWidth_() / this.renderer.getZoom();

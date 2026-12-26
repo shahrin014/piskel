@@ -3466,6 +3466,35 @@ export const rightClickAndCheckBrowserMenu = async (
   return !(await readPrevented());
 };
 
+/** Pinch two fingers on the canvas, moving them from one radius to another around a center */
+export const pinchOnCanvas = async (
+  page: Page,
+  center: { x: number; y: number },
+  fromRadius: number,
+  toRadius: number
+): Promise<void> => {
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: string, radius?: number) =>
+    client.send("Input.dispatchTouchEvent", {
+      type: type as "touchStart" | "touchMove" | "touchEnd",
+      touchPoints:
+        radius === undefined
+          ? []
+          : [
+              { x: center.x - radius, y: center.y, id: 1 },
+              { x: center.x + radius, y: center.y, id: 2 }
+            ]
+    });
+  await touch("touchStart", fromRadius);
+  const steps = 6;
+  for (let step = 1; step <= steps; step++) {
+    const radius = fromRadius + ((toRadius - fromRadius) * step) / steps;
+    await touch("touchMove", radius);
+    await wait(30);
+  }
+  await touch("touchEnd");
+};
+
 /** Open or close one of the mobile drawers (tools, frames, panels, settings) */
 export const toggleMobileDrawer = async (
   page: Page,

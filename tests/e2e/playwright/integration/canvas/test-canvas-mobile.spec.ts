@@ -7,6 +7,7 @@ import {
   getSpritePixelSize,
   gridFromRows,
   openEditor,
+  pinchOnCanvas,
   setPrimaryColor,
   setPiskelFromGrid,
   tapPixel,
@@ -39,14 +40,17 @@ test.describe('Mobile layout', () => {
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
 
-    // The drawing canvas fills most of the phone screen.
+    // The desktop header is hidden and the canvas fills the phone screen.
+    await expect(testId(page, 'app-header')).toBeHidden();
+    await expect(testId(page, 'mobile-new-button')).toBeVisible();
     const canvasBox = await testId(page, 'drawing-canvas').boundingBox();
     expect(canvasBox).not.toBeNull();
     expect(canvasBox!.x).toBeGreaterThanOrEqual(0);
     expect(canvasBox!.y).toBeGreaterThanOrEqual(0);
     expect(canvasBox!.x + canvasBox!.width).toBeLessThanOrEqual(390);
     expect(canvasBox!.y + canvasBox!.height).toBeLessThanOrEqual(844);
-    expect(canvasBox!.height).toBeGreaterThan(700);
+    expect(canvasBox!.width).toBeGreaterThan(370);
+    expect(canvasBox!.height).toBeGreaterThan(780);
 
     // The tools and frames live in drawers, hidden until toggled.
     await expect(page.locator('[data-tool-id="tool-pen"]')).toBeHidden();
@@ -134,6 +138,30 @@ test.describe('Mobile layout', () => {
     await expect(page.locator('[data-setting="save"]')).toBeHidden();
     await toggleMobileDrawer(page, 'settings');
     await expect(page.locator('[data-setting="save"]')).toBeVisible();
+  });
+
+  test('pinching two fingers on the canvas zooms in and out without drawing', { tag: ['@canvas.pinch-zoom'] }, async ({ page }) => {
+    await openEditor(page);
+    await setPiskelFromGrid(page, gridFromRows(EMPTY));
+
+    const canvasBox = await testId(page, 'drawing-canvas').boundingBox();
+    const center = {
+      x: canvasBox!.x + canvasBox!.width / 2,
+      y: canvasBox!.y + canvasBox!.height / 2,
+    };
+
+    // Bring two fingers together: the sprite pixels get smaller.
+    const fitSize = await getSpritePixelSize(page);
+    await pinchOnCanvas(page, center, 90, 30);
+    const zoomedOutSize = await getSpritePixelSize(page);
+    expect(zoomedOutSize).toBeLessThan(fitSize);
+
+    // Spread the fingers: the sprite pixels get bigger again.
+    await pinchOnCanvas(page, center, 30, 90);
+    expect(await getSpritePixelSize(page)).toBeGreaterThan(zoomedOutSize);
+
+    // The pinch gestures did not draw anything.
+    await assertColorRows(page, EMPTY);
   });
 
   test('the + and - buttons next to the canvas zoom in and out', { tag: ['@canvas.mobile-zoom-controls'] }, async ({ page }) => {

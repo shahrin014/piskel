@@ -30,9 +30,18 @@
   <div id="main-wrapper" class="main-wrapper">
     @@include('templates/drawing-tools.html', {})
 
-    <!-- Mobile-only controls (see responsive.css): buttons that open the
-         tools, frames, settings and panels drawers, and zoom buttons. -->
+    <!-- Mobile-only controls (see responsive.css): new sprite, buttons that
+         open the tools, frames, settings and panels drawers, and zoom
+         buttons. -->
     <div class="mobile-controls">
+      <a
+        href="index.html"
+        target="_blank"
+        class="mobile-control-button"
+        data-test-id="mobile-new-button"
+        title="Create a new sprite"
+        >New</a
+      >
       <input
         type="checkbox"
         id="mobile-tools-toggle"
