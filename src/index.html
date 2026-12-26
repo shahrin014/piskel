@@ -30,6 +30,44 @@
   <div id="main-wrapper" class="main-wrapper">
     @@include('templates/drawing-tools.html', {})
 
+    <!-- Mobile-only controls (see responsive.css): toggle for the
+         layers/colors/preview panel, and zoom buttons. -->
+    <div class="mobile-controls">
+      <input
+        type="checkbox"
+        id="mobile-panels-toggle"
+        class="mobile-panels-toggle"
+        aria-label="Toggle layers, colors and preview panel"
+      >
+      <label
+        for="mobile-panels-toggle"
+        class="mobile-panels-button"
+        data-test-id="mobile-panels-button"
+        title="Layers, colors and preview"
+        >Panels</label
+      >
+      <button
+        type="button"
+        class="mobile-zoom-button"
+        data-action="zoom-in"
+        data-test-id="mobile-zoom-in"
+        aria-label="Zoom in"
+        title="Zoom in"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        class="mobile-zoom-button"
+        data-action="zoom-out"
+        data-test-id="mobile-zoom-out"
+        aria-label="Zoom out"
+        title="Zoom out"
+      >
+        -
+      </button>
+    </div>
+
     <div id="column-wrapper" class="column-wrapper">
       <div class='column left-column'>
         @@include('templates/frames-list.html', {})

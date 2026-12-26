@@ -3504,6 +3504,13 @@ export const dragFingerBetweenPixels = async (
   await touch("touchEnd");
 };
 
+/** Size in screen pixels of one sprite pixel, from the distance between the first two pixels of the top row */
+export const getSpritePixelSize = async (page: Page): Promise<number> => {
+  const first = await getPixelScreenPosition(page, 0, 0);
+  const second = await getPixelScreenPosition(page, 1, 0);
+  return second.x - first.x;
+};
+
 /** Resize the sprite with the resize panel, without keeping its proportions or scaling its content */
 export const resizeSprite = async (
   page: Page,

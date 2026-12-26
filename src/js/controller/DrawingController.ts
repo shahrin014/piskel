@@ -22,6 +22,9 @@ const computedLineheightForScrollEvents =
 /** Touch events go through the same handlers as mouse events. */
 type DrawingEvent = MouseEvent & { changedTouches?: TouchList };
 
+/** Matches the mobile breakpoint in src/css/responsive.css. */
+const MOBILE_LAYOUT_MEDIA_QUERY = "(max-width: 900px)";
+
 export class DrawingController {
   piskelController: PublicPiskelController;
   dragHandler: DragHandler;
@@ -106,6 +109,7 @@ export class DrawingController {
 
   init(): void {
     this.initMouseBehavior();
+    this.bindMobileZoomButtons_();
 
     $.subscribe(Events.TOOL_SELECTED, (_evt, toolBehavior) => {
       this.currentToolBehavior = toolBehavior;
@@ -229,13 +233,40 @@ export class DrawingController {
     $.publish(Events.ZOOM_CHANGED);
   }
 
+  // Touch screens have no wheel or +/- keys, so the mobile layout shows
+  // zoom buttons next to the canvas (see responsive.css).
+  bindMobileZoomButtons_(): void {
+    document
+      .querySelectorAll<HTMLButtonElement>(".mobile-zoom-button")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          this.updateZoom_(button.dataset.action === "zoom-in" ? 1 : -1);
+        });
+      });
+  }
+
   onTouchstart_(event: Event): void {
+    // A touch on a tool or a panel must not draw: like a mousedown, only
+    // touches starting on the canvas go through the drawing handlers.
+    // Touches elsewhere keep their default behavior, such as scrolling
+    // a panel or activating a button.
+    if (!this.isTouchOnCanvas_(event)) {
+      return;
+    }
     this.onMousedown_(event as DrawingEvent);
   }
 
   onTouchmove_(event: Event): void {
+    if (!this.isClicked) {
+      return;
+    }
     this.onMousemove_(event as DrawingEvent);
     event.preventDefault();
+  }
+
+  isTouchOnCanvas_(event: Event): boolean {
+    const target = event.target;
+    return target instanceof Element && this.container.contains(target);
   }
 
   onTouchend_(event: Event): void {
@@ -606,6 +637,13 @@ export class DrawingController {
   }
 
   getAvailableHeight_(): number {
+    if (window.matchMedia(MOBILE_LAYOUT_MEDIA_QUERY).matches) {
+      // On mobile the canvas area is the main column itself: the tools,
+      // frames and settings are bars or overlays around it, so the main
+      // wrapper height would include the space they occupy.
+      return Dom.getElement<HTMLElement>(".main-column").getBoundingClientRect()
+        .height;
+    }
     return Dom.getElement<HTMLElement>("#main-wrapper").getBoundingClientRect()
       .height;
   }
@@ -615,6 +653,14 @@ export class DrawingController {
   }
 
   getAvailableWidth_(): number {
+    if (window.matchMedia(MOBILE_LAYOUT_MEDIA_QUERY).matches) {
+      // See getAvailableHeight_: measure the main column directly.
+      const comfortMargin = 10;
+      return Math.max(
+        0,
+        this.getSelectorWidth_(".main-column") - comfortMargin
+      );
+    }
     const leftSectionWidth = this.getSelectorWidth_(".left-column");
     const rightSectionWidth = this.getSelectorWidth_(".right-column");
     const toolsContainerWidth = this.getSelectorWidth_("#tool-section");

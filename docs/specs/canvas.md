@@ -34,6 +34,13 @@ The central area where the current frame is displayed and edited.
   wraps). The left button sets the primary color, the right button the
   secondary color.
 - `canvas.touch` Touch input draws like the left mouse button.
+- `canvas.mobile-layout` On narrow screens the tools move to a bottom
+  bar, the frames list becomes a horizontal strip above it, the settings
+  actions move to a top row, and layers, preview, transformations and
+  palettes move into a side panel toggled next to the canvas. The canvas
+  fits the space between them.
+- `canvas.mobile-zoom-controls` On narrow screens, `+` and `-` buttons
+  next to the canvas zoom in and out.
 
 ### Cursor coordinates
 

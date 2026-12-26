@@ -1,0 +1,470 @@
+/**
+ * Mobile layout.
+ *
+ * Below 900px the desktop arrangement (tools on the left, frames on the
+ * left of the canvas, panels on the right, actions on the right edge)
+ * leaves barely any room for the canvas, so the layout becomes:
+ * - settings actions in a row at the top, their drawer as an overlay below,
+ * - the canvas filling the remaining space,
+ * - the frames list as a horizontal strip above a bottom tools bar,
+ * - layers, preview, transformations and palettes in a panel toggled from
+ *   the side of the canvas,
+ * - zoom +/- buttons and larger touch targets throughout.
+ *
+ * The breakpoint must match MOBILE_LAYOUT_MEDIA_QUERY in DrawingController,
+ * which measures the canvas area (.main-column) instead of subtracting the
+ * side sections: on mobile those sections are bars or overlays, so their
+ * widths no longer describe the space the canvas can use.
+ */
+
+/* Shown only by the mobile media query below. */
+.mobile-controls {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  html,
+  body {
+    /* No pull-to-refresh or rubber-band scrolling while drawing. */
+    overscroll-behavior: none;
+  }
+
+  .main-wrapper {
+    top: 0;
+    bottom: 0;
+  }
+
+  .column-wrapper {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    /* Clear the settings row at the top and the bottom tools bar. */
+    padding: 56px 6px calc(184px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-column {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    height: auto;
+    /* Reserve the column holding the zoom and panels buttons. */
+    margin-right: 60px;
+  }
+
+  .drawing-canvas-container,
+  .canvas {
+    /* A finger drawing on the canvas must not scroll or zoom the page. */
+    touch-action: none;
+  }
+
+  /* Frames become a horizontal strip under the canvas. */
+  .left-column {
+    order: 2;
+    height: 108px;
+    flex-shrink: 0;
+    padding-right: 0;
+  }
+
+  .preview-list-scroller {
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .preview-list {
+    display: flex;
+    flex-shrink: 0;
+    padding: 0 6px;
+  }
+
+  .preview-tile {
+    flex-shrink: 0;
+    margin: 0 8px 0 0;
+  }
+
+  .preview-tile.selected:after {
+    display: none;
+  }
+
+  .add-frame-action {
+    flex-shrink: 0;
+    align-self: center;
+    margin: 0 8px 0 0;
+  }
+
+  .top-overflow,
+  .bottom-overflow {
+    display: none;
+  }
+
+  /* Layers, preview, transformations and palettes become a drawer panel,
+     toggled by the checkbox in .mobile-controls. */
+  .right-column {
+    display: none;
+  }
+
+  .main-wrapper:has(.mobile-panels-toggle:checked) .right-column {
+    display: flex;
+    position: fixed;
+    top: 96px;
+    right: 0;
+    bottom: 0;
+    /* Overrides the desktop height: 100% of the side column. The width
+       stays the one PreviewController sets inline (210px on desktop too),
+       which is exactly the width of the animated preview it contains. */
+    height: auto;
+    max-width: 88vw;
+    z-index: 990;
+    overflow-y: auto;
+    background: #1d1d1d;
+    padding: 10px 10px 20px;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .main-wrapper:has(.mobile-panels-toggle:checked) .right-column > * {
+    flex-shrink: 0;
+  }
+
+  .right-column .cursor-coordinates {
+    position: static;
+    margin-top: 12px;
+  }
+
+  .right-column .drawing-zoom {
+    position: static;
+  }
+
+  /* Hover-only preview actions must be visible and tappable without hover. */
+  .preview-contextual-actions {
+    opacity: 1;
+  }
+
+  .preview-contextual-action {
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+  }
+
+  /* Drawing tools become a bottom bar: colors fixed at the left, tools
+     scrolling in the middle, pen size fixed at the right. */
+  .left-sticky-section.sticky-section {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    height: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
+    background: #222;
+    border-top: 1px solid #444;
+  }
+
+  .left-sticky-section .sticky-section-wrap {
+    display: block;
+    height: 100%;
+  }
+
+  .left-sticky-section .vertical-centerer {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  .left-sticky-section .tools-wrapper {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .left-sticky-section .tool-icon {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    margin: 2px;
+  }
+
+  .left-sticky-section .pen-size-container {
+    order: 2;
+    flex: 0 0 auto;
+    /* A 2x2 grid leaves the scrolling tools as much width as possible. */
+    display: grid;
+    grid-template-columns: repeat(2, 30px);
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .left-sticky-section .pen-size-option {
+    width: 30px;
+    min-width: 0;
+    height: 30px;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .left-sticky-section .palette-wrapper {
+    order: -1;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin: 0 4px;
+  }
+
+  .left-sticky-section .tool-color-picker.tool-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .left-sticky-section .tool-color-picker:nth-child(2) {
+    margin: 0;
+    margin-left: -10px;
+  }
+
+  .left-sticky-section .tool-color-picker input {
+    width: 24px;
+    height: 24px;
+    top: auto;
+    margin: 0;
+  }
+
+  .left-sticky-section .swap-colors-button {
+    position: static;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0 9px;
+    /* Scaling the 18px sprite tile keeps its background offset intact
+       while making the button easier to tap. */
+    transform: scale(2);
+  }
+
+  /* Settings actions become a row at the top; their drawer overlays below. */
+  .right-sticky-section.sticky-section {
+    top: 40px;
+    bottom: auto;
+    width: auto;
+    height: 48px;
+  }
+
+  .right-sticky-section.expanded {
+    right: 0;
+  }
+
+  .right-sticky-section .sticky-section-wrap {
+    display: block;
+    height: auto;
+  }
+
+  .right-sticky-section .vertical-centerer {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .right-sticky-section .tool-icon {
+    float: none;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+  }
+
+  .right-sticky-section .drawer-content {
+    display: none;
+  }
+
+  .right-sticky-section.expanded .drawer-content {
+    display: block;
+    position: fixed;
+    top: 96px;
+    right: 8px;
+    width: min(340px, calc(100vw - 16px));
+    height: auto;
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+  }
+
+  /* Zoom and panel buttons floating at the right of the canvas. */
+  .mobile-controls {
+    display: flex;
+    position: fixed;
+    right: 8px;
+    bottom: calc(194px + env(safe-area-inset-bottom, 0px));
+    /* Above the panels drawer (990) so it can be tapped to close it,
+       below the settings section (1000). */
+    z-index: 995;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mobile-panels-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .mobile-panels-button,
+  .mobile-zoom-button {
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #3a3a3a;
+    color: #fff;
+    border: 1px solid #666;
+    border-radius: 8px;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mobile-panels-button {
+    font-size: 9px;
+    text-transform: uppercase;
+  }
+
+  .mobile-panels-toggle:checked + .mobile-panels-button {
+    background: var(--highlight-color);
+    border-color: var(--highlight-color);
+    color: #000;
+  }
+
+  .mobile-panels-toggle:focus-visible + .mobile-panels-button {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  /* Touch targets and readable form sizes. Inputs use at least 16px so
+     mobile browsers do not zoom in when a field gets focus. */
+  .button {
+    height: auto;
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  .textfield {
+    height: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .size-picker-option {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .layer-item {
+    min-height: 44px;
+    align-items: center;
+    line-height: normal;
+    padding: 4px 0;
+    box-sizing: border-box;
+  }
+
+  .palettes-list-color {
+    height: 36px;
+  }
+
+  .settings-section {
+    font-size: 14px;
+  }
+
+  /* Dialogs fit the screen instead of the desktop 150px padding. */
+  #dialog-container-wrapper {
+    padding: 12px;
+  }
+
+  .dialog-head {
+    font-size: 1.3em;
+  }
+
+  .dialog-close {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  /* Keyboard shortcuts cannot be used on touch screens. */
+  .cheatsheet-link {
+    display: none;
+  }
+}
+
+/* Icon tooltips are hover-only: on touch screens a tap would leave them
+   stuck on screen. */
+@media (max-width: 900px) and (hover: none) {
+  .tooltip {
+    display: none;
+  }
+}
+
+/* Short landscape screens (phones held sideways) have no height to spare:
+   put the frames back in a vertical strip on the side of the canvas. */
+@media (max-width: 900px) and (max-height: 500px) {
+  .column-wrapper {
+    flex-direction: row;
+    /* Only the bottom tools bar remains below the canvas. */
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .left-column {
+    order: 2;
+    width: 108px;
+    height: auto;
+  }
+
+  .preview-list-scroller {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .preview-list {
+    flex-direction: column;
+    padding: 6px 0;
+  }
+
+  .preview-tile {
+    margin: 0 0 8px 0;
+  }
+
+  .add-frame-action {
+    margin: 0 0 8px 0;
+  }
+
+  .main-column {
+    /* The controls move to the left (see below), so the right margin
+       reserved for them in portrait is no longer needed. */
+    margin-right: 0;
+  }
+
+  .mobile-controls {
+    /* The frames strip is beside the canvas now, not under it, and the
+       controls float over the canvas margin on the left instead of
+       covering the frames. */
+    left: 8px;
+    right: auto;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+}
