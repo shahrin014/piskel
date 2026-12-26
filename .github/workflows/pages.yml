@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+# Publishes the production build (dest/prod, see package.json "build") to
+# GitHub Pages on every push to master. The build uses relative asset URLs
+# (vite base './'), so it works under the /piskel/ project subpath unchanged.
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+# deploy-pages needs pages:write and id-token:write; nothing else.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never run two deploys at once, and never cancel one already in flight:
+# cancelling a half-finished deploy could leave the live site stale.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      # Serve every file in dest/prod as-is, without Jekyll processing.
+      - run: touch dest/prod/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dest/prod
+      - id: deployment
+        uses: actions/deploy-pages@v4
