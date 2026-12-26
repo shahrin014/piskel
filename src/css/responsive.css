@@ -1,9 +1,9 @@
 /**
  * Mobile layout.
  *
- * Below 900px the desktop arrangement (tools on the left, frames on the
- * left of the canvas, panels on the right, actions on the right edge)
- * leaves barely any room for the canvas, so the layout becomes:
+ * On phone-sized viewports the desktop arrangement (tools on the left,
+ * frames on the left of the canvas, panels on the right, actions on the
+ * right edge) leaves barely any room for the canvas, so the layout becomes:
  * - settings actions in a row at the top, their drawer as an overlay below,
  * - the canvas filling the remaining space,
  * - the frames list as a horizontal strip above a bottom tools bar,
@@ -11,7 +11,11 @@
  *   the side of the canvas,
  * - zoom +/- buttons and larger touch targets throughout.
  *
- * The breakpoint must match MOBILE_LAYOUT_MEDIA_QUERY in DrawingController,
+ * A viewport is phone-sized when it is at most 640px wide in portrait, or
+ * at most 932px wide and 500px tall in landscape (phones held sideways).
+ * Desktop windows, such as 800x600, keep the desktop layout.
+ *
+ * The media query must match MOBILE_LAYOUT_MEDIA_QUERY in DrawingController,
  * which measures the canvas area (.main-column) instead of subtracting the
  * side sections: on mobile those sections are bars or overlays, so their
  * widths no longer describe the space the canvas can use.
@@ -22,7 +26,7 @@
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 640px), (max-width: 932px) and (max-height: 500px) {
   html,
   body {
     /* No pull-to-refresh or rubber-band scrolling while drawing. */
@@ -413,7 +417,8 @@
 
 /* Icon tooltips are hover-only: on touch screens a tap would leave them
    stuck on screen. */
-@media (max-width: 900px) and (hover: none) {
+@media (hover: none) and (max-width: 640px),
+  (hover: none) and (max-width: 932px) and (max-height: 500px) {
   .tooltip {
     display: none;
   }
@@ -421,7 +426,7 @@
 
 /* Short landscape screens (phones held sideways) have no height to spare:
    put the frames back in a vertical strip on the side of the canvas. */
-@media (max-width: 900px) and (max-height: 500px) {
+@media (max-width: 932px) and (max-height: 500px) {
   .column-wrapper {
     flex-direction: row;
     /* Only the bottom tools bar remains below the canvas. */

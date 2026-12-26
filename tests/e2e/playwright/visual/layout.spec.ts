@@ -31,9 +31,6 @@ const DRAWN_SPRITE = [
 const WINDOW_SIZES = [
   { width: 1920, height: 1080 },
   { width: 1280, height: 720 },
-  // 800px wide is below the mobile breakpoint (see responsive.css), so
-  // this size shows the mobile layout: bottom tools bar, frames strip,
-  // and the layers/colors panel hidden behind the Panels button.
   { width: 800, height: 600 },
   { width: 1280, height: 450 },
 ];

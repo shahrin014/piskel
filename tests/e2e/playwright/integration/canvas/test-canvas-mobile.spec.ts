@@ -126,3 +126,19 @@ test.describe('Mobile layout', () => {
     expect(await getSpritePixelSize(page)).toBeLessThan(zoomedInSize);
   });
 });
+
+test.describe('Small desktop window', () => {
+  test.use({ viewport: { width: 800, height: 600 } });
+
+  test('keeps the desktop layout', { tag: ['@canvas.mobile-layout'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // The mobile controls are hidden and the layers stay in the right column.
+    await expect(testId(page, 'mobile-panels-button')).toBeHidden();
+    await expect(getLayerItems(page).first()).toBeVisible();
+
+    // The tools stay in the left column, not in a bottom bar.
+    const toolSectionBox = await page.locator('#tool-section').boundingBox();
+    expect(toolSectionBox!.y).toBe(0);
+  });
+});

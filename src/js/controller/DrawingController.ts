@@ -22,8 +22,9 @@ const computedLineheightForScrollEvents =
 /** Touch events go through the same handlers as mouse events. */
 type DrawingEvent = MouseEvent & { changedTouches?: TouchList };
 
-/** Matches the mobile breakpoint in src/css/responsive.css. */
-const MOBILE_LAYOUT_MEDIA_QUERY = "(max-width: 900px)";
+/** Matches the mobile media query in src/css/responsive.css. */
+const MOBILE_LAYOUT_MEDIA_QUERY =
+  "(max-width: 640px), (max-width: 932px) and (max-height: 500px)";
 
 export class DrawingController {
   piskelController: PublicPiskelController;
