@@ -30,25 +30,64 @@
   <div id="main-wrapper" class="main-wrapper">
     @@include('templates/drawing-tools.html', {})
 
-    <!-- Mobile-only controls (see responsive.css): toggle for the
-         layers/colors/preview panel, and zoom buttons. -->
+    <!-- Mobile-only controls (see responsive.css): buttons that open the
+         tools, frames, settings and panels drawers, and zoom buttons. -->
     <div class="mobile-controls">
       <input
         type="checkbox"
+        id="mobile-tools-toggle"
+        class="mobile-toggle mobile-tools-toggle"
+        aria-label="Toggle drawing tools"
+      >
+      <label
+        for="mobile-tools-toggle"
+        class="mobile-control-button"
+        data-test-id="mobile-tools-button"
+        title="Drawing tools"
+        >Tools</label
+      >
+      <input
+        type="checkbox"
+        id="mobile-frames-toggle"
+        class="mobile-toggle mobile-frames-toggle"
+        aria-label="Toggle frames list"
+      >
+      <label
+        for="mobile-frames-toggle"
+        class="mobile-control-button"
+        data-test-id="mobile-frames-button"
+        title="Frames"
+        >Frames</label
+      >
+      <input
+        type="checkbox"
         id="mobile-panels-toggle"
-        class="mobile-panels-toggle"
+        class="mobile-toggle mobile-panels-toggle"
         aria-label="Toggle layers, colors and preview panel"
       >
       <label
         for="mobile-panels-toggle"
-        class="mobile-panels-button"
+        class="mobile-control-button"
         data-test-id="mobile-panels-button"
         title="Layers, colors and preview"
         >Panels</label
       >
+      <input
+        type="checkbox"
+        id="mobile-settings-toggle"
+        class="mobile-toggle mobile-settings-toggle"
+        aria-label="Toggle settings"
+      >
+      <label
+        for="mobile-settings-toggle"
+        class="mobile-control-button"
+        data-test-id="mobile-settings-button"
+        title="Settings"
+        >Settings</label
+      >
       <button
         type="button"
-        class="mobile-zoom-button"
+        class="mobile-control-button mobile-zoom-button"
         data-action="zoom-in"
         data-test-id="mobile-zoom-in"
         aria-label="Zoom in"
@@ -58,7 +97,7 @@
       </button>
       <button
         type="button"
-        class="mobile-zoom-button"
+        class="mobile-control-button mobile-zoom-button"
         data-action="zoom-out"
         data-test-id="mobile-zoom-out"
         aria-label="Zoom out"

@@ -34,12 +34,11 @@ The central area where the current frame is displayed and edited.
   wraps). The left button sets the primary color, the right button the
   secondary color.
 - `canvas.touch` Touch input draws like the left mouse button.
-- `canvas.mobile-layout` On phone-sized screens the tools move to a bottom
-  bar, the frames list becomes a horizontal strip above it, the settings
-  actions move to a top row, and layers, preview, transformations and
-  palettes move into a side panel toggled next to the canvas. The canvas
-  fits the space between them. Desktop-sized windows keep the desktop
-  layout.
+- `canvas.mobile-layout` On phone-sized screens the canvas fills the
+  screen. A column of buttons opens drawers for the drawing tools, the
+  frames list, the settings actions, and the layers, preview,
+  transformations and palettes panel; the drawers overlay the canvas.
+  Desktop-sized windows keep the desktop layout.
 - `canvas.mobile-zoom-controls` On phone-sized screens, `+` and `-` buttons
   next to the canvas zoom in and out.
 

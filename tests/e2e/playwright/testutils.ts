@@ -3466,6 +3466,14 @@ export const rightClickAndCheckBrowserMenu = async (
   return !(await readPrevented());
 };
 
+/** Open or close one of the mobile drawers (tools, frames, panels, settings) */
+export const toggleMobileDrawer = async (
+  page: Page,
+  drawer: "tools" | "frames" | "panels" | "settings"
+): Promise<void> => {
+  await testId(page, `mobile-${drawer}-button`).tap();
+};
+
 /** Tap a pixel of the sprite on a touch screen */
 export const tapPixel = async (
   page: Page,

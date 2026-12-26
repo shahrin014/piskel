@@ -11,6 +11,7 @@ import {
   setPiskelFromGrid,
   tapPixel,
   testId,
+  toggleMobileDrawer,
 } from '../../testutils';
 
 /** An empty 10x10 frame */
@@ -34,30 +35,45 @@ test.describe('Mobile layout', () => {
     viewport: { width: 390, height: 844 },
   });
 
-  test('the canvas, tools and frames fit on a phone screen and a tap draws', { tag: ['@canvas.mobile-layout', '@canvas.touch'] }, async ({ page }) => {
+  test('the canvas fills the phone screen and tools and frames open from drawers', { tag: ['@canvas.mobile-layout', '@canvas.touch'] }, async ({ page }) => {
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
 
-    // The drawing canvas sits entirely inside the phone viewport.
+    // The drawing canvas fills most of the phone screen.
     const canvasBox = await testId(page, 'drawing-canvas').boundingBox();
     expect(canvasBox).not.toBeNull();
     expect(canvasBox!.x).toBeGreaterThanOrEqual(0);
     expect(canvasBox!.y).toBeGreaterThanOrEqual(0);
     expect(canvasBox!.x + canvasBox!.width).toBeLessThanOrEqual(390);
     expect(canvasBox!.y + canvasBox!.height).toBeLessThanOrEqual(844);
+    expect(canvasBox!.height).toBeGreaterThan(700);
 
-    // The pen tool (in the bottom bar) and the frames strip are on screen too.
+    // The tools and frames live in drawers, hidden until toggled.
+    await expect(page.locator('[data-tool-id="tool-pen"]')).toBeHidden();
+    await expect(testId(page, 'frame-list')).toBeHidden();
+
+    // Open the tools drawer: the pen tool is on screen.
+    await toggleMobileDrawer(page, 'tools');
     const penBox = await page.locator('[data-tool-id="tool-pen"]').boundingBox();
     expect(penBox).not.toBeNull();
     expect(penBox!.x).toBeGreaterThanOrEqual(0);
     expect(penBox!.x + penBox!.width).toBeLessThanOrEqual(390);
+
+    // Open the frames drawer: the frames strip is on screen.
+    await toggleMobileDrawer(page, 'frames');
     const framesBox = await testId(page, 'frame-list').boundingBox();
     expect(framesBox).not.toBeNull();
+    expect(framesBox!.x).toBeGreaterThanOrEqual(0);
     expect(framesBox!.x + framesBox!.width).toBeLessThanOrEqual(390);
 
-    // Tap a pixel with the pen: only this pixel is drawn.
+    // Close the frames drawer, pick the pen and red, then close the tools
+    // drawer so the canvas is clear.
+    await toggleMobileDrawer(page, 'frames');
     await clickTool(page, 'tool-pen');
     await setPrimaryColor(page, '#FF0000');
+    await toggleMobileDrawer(page, 'tools');
+
+    // Tap a pixel with the pen: only this pixel is drawn.
     await tapPixel(page, 1, 1);
     await assertColorRows(page, [
       '..........',
@@ -76,15 +92,17 @@ test.describe('Mobile layout', () => {
   test('the layers panel toggles from the Panels button and touches on it do not draw', { tag: ['@canvas.mobile-layout', '@canvas.touch'] }, async ({ page }) => {
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
+    await toggleMobileDrawer(page, 'tools');
     await clickTool(page, 'tool-pen');
     await setPrimaryColor(page, '#FF0000');
+    await toggleMobileDrawer(page, 'tools');
     await tapPixel(page, 1, 1);
 
     // The layers live in the side panel, hidden until toggled.
     await expect(getLayerItems(page).first()).toBeHidden();
 
     // Open the panel with the Panels button next to the canvas.
-    await testId(page, 'mobile-panels-button').tap();
+    await toggleMobileDrawer(page, 'panels');
     await expect(getLayerItems(page).first()).toBeVisible();
 
     // Tap where a sprite pixel would be under the open panel: the touch
@@ -105,8 +123,17 @@ test.describe('Mobile layout', () => {
     ]);
 
     // Close the panel again.
-    await testId(page, 'mobile-panels-button').tap();
+    await toggleMobileDrawer(page, 'panels');
     await expect(getLayerItems(page).first()).toBeHidden();
+  });
+
+  test('the settings actions open from the Settings button', { tag: ['@canvas.mobile-layout'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // Settings actions are hidden until toggled.
+    await expect(page.locator('[data-setting="save"]')).toBeHidden();
+    await toggleMobileDrawer(page, 'settings');
+    await expect(page.locator('[data-setting="save"]')).toBeVisible();
   });
 
   test('the + and - buttons next to the canvas zoom in and out', { tag: ['@canvas.mobile-zoom-controls'] }, async ({ page }) => {
